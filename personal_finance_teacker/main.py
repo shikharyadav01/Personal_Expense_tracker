@@ -1,45 +1,41 @@
-# main flow of the program
-
-import pandas as pd
-import csv
 from datetime import datetime
-from data_entry import get_catagory, get_amount,get_date, get_description
+
+date_format = "%d-%m-%Y"
+CATEGORIES = {"I": "Income", "E": "Expense"}
 
 
-class CSV:
-    CSV_FILE = "finance_data.csv"
-    COLUMNS = ["date","amount","category","description"]
+def get_date(prompt, allow_default=False):
+    date_str = input(prompt)
+    if allow_default and not date_str:
+        return datetime.today().strftime(date_format)
+
+    try:
+        valid_date = datetime.strptime(date_str, date_format)
+        return valid_date.strftime(date_format)
+    except ValueError:
+        print("Invalid date frmat. Please enter the date in dd-mm-yyyy format")
+        return get_date(prompt, allow_default)
 
 
-    @classmethod
-    def initialize_csv(cls):
-        try:
-            pd.read_csv(cls.CSV_FILE)
-        except FileNotFoundError:
-            df = pd.DataFrame(columns=cls.COLUMNS)
-            df.to_csv(cls.CSV_FILE,index=False)
-
-    @classmethod
-    def add_entry(cls,date,amount,category,description):
-        new_entry = {
-            "date":date,
-            "amount":amount,
-            "category":category,
-            "description":description
-        }
-        with open(cls.CSV_FILE,"a",newline="")as csvfile:
-            writer = csv.DictWriter(csvfile, fieldnames=cls.COLUMNS)
-            writer.writerow(new_entry)
-        print("Entry added succesfully")
-
-def add():
-    CSV.initialize_csv()
-    date = get_date("enter the date of the transction(dd--mm--yy) or enter only for todays date: ", allow_default=True,)
-    amount = get_amount()
-    category = get_catagory()
-    description = get_description()
-    CSV.add_entry(date,amount,category,description)
+def get_amount():
+    try:
+        amount = float(input("Enter the amount: "))
+        if amount <= 0:
+            raise ValueError("Amount must be a non-negative non-zero value.")
+        return amount
+    except ValueError as e:
+        print(e)
+        return get_amount()
 
 
-add()
+def get_category():
+    category = input("Enter the category ('I' for Income or 'E' for Expense): ").upper()
+    if category in CATEGORIES:
+        return CATEGORIES[category]
 
+    print("Invalid category. Please enter 'I' for Income or 'E' for Expense.")
+    return get_category()
+
+
+def get_descriptipn():
+    return input("Enter a description (optional): ")
